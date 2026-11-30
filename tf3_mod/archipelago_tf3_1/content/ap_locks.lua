@@ -55,6 +55,22 @@ local function class_locked(vehicle, items)
 	return true
 end
 
+-- Catalog entry of a multiple unit (a .mu.lua: a train made of a fixed set of cars, sold as one element of the vehicle
+-- store). The store hides it only by its own path, and dates it from its cars: so the unit is locked as `path`, with the
+-- latest first year of its cars (it needs every one of them) and the cargo classes of all of them.
+-- `cars` = { { year = ..., classes = { ... }, freed = ... }, ... }
+function M.unit_entry(path, cars)
+	local year, freed, seen, classes = nil, false, {}, {}
+	for _, car in ipairs(cars or {}) do
+		if type(car.year) == "number" and (year == nil or car.year > year) then year = car.year end
+		if car.freed then freed = true end
+		for _, class in ipairs(car.classes or {}) do
+			if not seen[class] then seen[class] = true classes[#classes + 1] = class end
+		end
+	end
+	return { path = path, year = year, classes = classes, freed = freed, unit = true }
+end
+
 function M.compute_locks(items, catalog)
 	local menu, vehicles = {}, {}
 	for mode, entry in pairs(catalog.modes) do

@@ -253,3 +253,33 @@ def test_the_variants_of_a_locked_mode_stay_locked_whatever_the_tier():
     assert "rail_depot@0" in menu and "rail_depot@1" in menu
     menu, _ = compute({"Rail Transport": 1}, VARIANTS_CATALOG)
     assert "rail_depot@0" not in menu and "rail_depot@1" in menu
+
+
+# A multiple unit (a .mu.lua) is its own element in the vehicle store: it is locked by its own path, dated by its cars.
+def unit_entry(path, cars):
+    runtime, locks = load_module("ap_locks")
+    return from_lua(locks.unit_entry(path, to_lua(runtime, cars)))
+
+
+def test_unit_entry_takes_the_latest_year_of_its_cars():
+    entry = unit_entry("vehicle/train/x/x.mu.lua", [
+        {"year": 1998, "classes": [], "freed": True}, {"year": 2016, "classes": [], "freed": True}])
+    assert entry["path"] == "vehicle/train/x/x.mu.lua"
+    assert entry["year"] == 2016 and entry["freed"] is True and entry["unit"] is True
+
+
+def test_unit_entry_without_dated_cars_counts_as_the_first_tier():
+    assert unit_entry("u.mu.lua", [{"classes": []}]).get("year") is None
+
+
+def test_unit_entry_merges_cargo_classes_without_duplicates():
+    entry = unit_entry("u.mu.lua", [{"year": 1950, "classes": ["BULK"]}, {"year": 1950, "classes": ["BULK", "GOODS"]}])
+    assert sorted(entry["classes"]) == ["BULK", "GOODS"]
+
+
+def test_multiple_unit_follows_the_vehicle_tiers_like_other_trains():
+    unit = {"path": "vehicle/train/fuxing_hao/fuxing_hao.mu.lua", "year": 2016}
+    catalog = {"eras": {"B": 1920, "C": 1960}, "modes": {"rail": {"menu": [], "vehicles": [unit]}}}
+    assert unit["path"] in compute({"Rail Transport": 1}, catalog)[1]
+    assert unit["path"] in compute({"Rail Transport": 1, "Progressive Rail Vehicles": 1}, catalog)[1]
+    assert unit["path"] not in compute({"Rail Transport": 1, "Progressive Rail Vehicles": 2}, catalog)[1]

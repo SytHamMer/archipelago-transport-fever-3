@@ -5,6 +5,23 @@ Newest at the end of each section. Nothing here is started unless it says so.
 
 **Balance can only be tuned with feedback from real games** (see "Status and feedback" in the README): the values of this world are a first guess from the game's data and a few solo test games.
 
+## Done: multiple units follow the vehicle tiers (issue #2)
+
+Reported by TheBigMissel ([issue #2](https://github.com/SytHamMer/archipelago-transport-fever-3/issues/2)) on 0.1.1:
+all the multiple units of the game (13, plus one with the Deluxe DLC) could be bought as soon as Rail Transport was
+received. **Fixed and tested in game** (units hidden without Rail Transport, EMD F and DB VT 11.5 with one Progressive
+Rail Vehicles, all of them with two, and hidden again when an item is taken back).
+
+- **Cause:** a multiple unit (`.mu.lua`) is its own element of the vehicle store, hidden only if its own path is in
+  `vehicleFilter.disabledVehicles`. The mod's catalog only listed the `.mdl` models, so no unit was ever locked, and the
+  store's own date check no longer hid them because the mod frees the years of the cars (units have no `availability`
+  of their own: the store dates them from their cars).
+- **Fix:** the catalog also lists `api.res.multipleUnitRep`, each unit dated by the latest first year of its cars
+  (`unit_entry` in `ap_locks.lua`), so the existing locks apply. Units of other mods are covered too. A failure reading
+  the units is logged (`multiple units failed:`) and leaves them out instead of losing the whole catalog. The log has
+  the line `catalog multiple units: N`.
+- **How it was tested:** [testing-multiple-units.md](testing-multiple-units.md) and `scripts/check_units_log.py`.
+
 ## Checks that fit the map and the game
 
 ### 1. Only ask for cargos the map can produce (done on the `cargo-balance` branch)
