@@ -1,6 +1,6 @@
 # In-game test plan: multiple units follow the vehicle tiers (issue #2)
 
-For the `fix/transport-rail-multiple-units` branch. Nothing here needs a real multiworld: `scripts/dev_inbox.py` writes
+Status: passed in game (all steps, including taking an item back). Kept to retest after changes to the catalog or the locks. Nothing here needs a real multiworld: `scripts/dev_inbox.py` writes
 the items the client would send, the mod applies them within about 2 seconds.
 
 ## Expected result

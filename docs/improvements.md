@@ -5,29 +5,22 @@ Newest at the end of each section. Nothing here is started unless it says so.
 
 **Balance can only be tuned with feedback from real games** (see "Status and feedback" in the README): the values of this world are a first guess from the game's data and a few solo test games.
 
-## Priority
+## Done: multiple units follow the vehicle tiers (issue #2)
 
-### Multiple units ignore the vehicle tiers (issue #2, bug, fix written on the `fix/transport-rail-multiple-units` branch, to test in game)
+Reported by TheBigMissel ([issue #2](https://github.com/SytHamMer/archipelago-transport-fever-3/issues/2)) on 0.1.1:
+all the multiple units of the game (13, plus one with the Deluxe DLC) could be bought as soon as Rail Transport was
+received. **Fixed and tested in game** (units hidden without Rail Transport, EMD F and DB VT 11.5 with one Progressive
+Rail Vehicles, all of them with two, and hidden again when an item is taken back).
 
-Reported by TheBigMissel ([issue #2](https://github.com/SytHamMer/archipelago-transport-fever-3/issues/2)), found on
-0.1.1. The owner liked the analysis and made this the top priority.
-
-- **Problem:** once Rail Transport is received, all 13 base-game multiple units can be bought straight away, whatever
-  the number of Progressive Rail Vehicles received (for example the Fuxing Hao, dated 2016, with only the first rail
-  unlock). Units concerned: Avelia Liberty, EMD F, ES1 Lastochka, ETR 450, Fuxing Hao, HST 125, ICE 1, Metroliner,
-  RE 450, Shaoshan 4G, Shinkansen 0, TGV Duplex and Twindexx. The other rail vehicles follow their tiers.
-- **Cause (confirmed by reading the game's `gui.zip` and the mod):** a multiple unit is its own resource (`vehicle/train/<name>/<name>.mu.lua`,
-  listing its `.mdl` cars). The vehicle store builds one element per entry of `api.res.multipleUnitRep`, hidden only if
-  the `.mu.lua` path is in `vehicleFilter.disabledVehicles`. `ap_main.script.lua` only builds the catalog from
-  `modelRep.forEachModelWithMetadata("transportVehicle", ...)`, so `disabledVehicles` only holds `.mdl` paths. The
-  store's own date check no longer hides them either, because `ap_load.script.lua` frees the years.
-- **To do:** add the `.mu.lua` entries to the catalog, with the tier computed from the latest `yearFrom` of their cars,
-  and lock them through `disabledVehicles`. Then check in game that a unit appears at its real tier, that units from
-  other mods are covered, and that the catalog counts in the log (321 vehicles today) include them.
-- **Details found while checking:** the `.mu.lua` files have no `availability` of their own, so the store dates a unit
-  from its cars (their latest `yearFrom`), which the mod frees. There are 14 units, not 13: the 13 of the base game plus
-  `db_vt_11_5` of the Deluxe DLC (`urbangames_deluxe_upgrade_pack`). Read them from `api.res.multipleUnitRep` rather
-  than from a fixed list.
+- **Cause:** a multiple unit (`.mu.lua`) is its own element of the vehicle store, hidden only if its own path is in
+  `vehicleFilter.disabledVehicles`. The mod's catalog only listed the `.mdl` models, so no unit was ever locked, and the
+  store's own date check no longer hid them because the mod frees the years of the cars (units have no `availability`
+  of their own: the store dates them from their cars).
+- **Fix:** the catalog also lists `api.res.multipleUnitRep`, each unit dated by the latest first year of its cars
+  (`unit_entry` in `ap_locks.lua`), so the existing locks apply. Units of other mods are covered too. A failure reading
+  the units is logged (`multiple units failed:`) and leaves them out instead of losing the whole catalog. The log has
+  the line `catalog multiple units: N`.
+- **How it was tested:** [testing-multiple-units.md](testing-multiple-units.md) and `scripts/check_units_log.py`.
 
 ## Checks that fit the map and the game
 
