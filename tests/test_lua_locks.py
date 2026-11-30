@@ -265,7 +265,7 @@ def test_unit_entry_takes_the_latest_year_of_its_cars():
     entry = unit_entry("vehicle/train/x/x.mu.lua", [
         {"year": 1998, "classes": [], "freed": True}, {"year": 2016, "classes": [], "freed": True}])
     assert entry["path"] == "vehicle/train/x/x.mu.lua"
-    assert entry["year"] == 2016 and entry["freed"] is True
+    assert entry["year"] == 2016 and entry["freed"] is True and entry["unit"] is True
 
 
 def test_unit_entry_without_dated_cars_counts_as_the_first_tier():

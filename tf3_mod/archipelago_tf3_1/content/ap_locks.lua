@@ -68,7 +68,7 @@ function M.unit_entry(path, cars)
 			if not seen[class] then seen[class] = true classes[#classes + 1] = class end
 		end
 	end
-	return { path = path, year = year, classes = classes, freed = freed }
+	return { path = path, year = year, classes = classes, freed = freed, unit = true }
 end
 
 function M.compute_locks(items, catalog)

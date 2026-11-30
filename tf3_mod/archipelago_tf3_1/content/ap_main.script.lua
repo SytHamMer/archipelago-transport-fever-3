@@ -269,13 +269,13 @@ local function catalog_report(catalog)
 			if vehicle.freed then freed = freed + 1 end
 		end
 	end
-	local units = 0
+	local units, sample = 0, nil
 	for _, entry in pairs(catalog.modes) do
 		for _, vehicle in ipairs(entry.vehicles or {}) do
-			if vehicle.path:find(".mu.lua", 1, true) then units = units + 1 end
+			if vehicle.unit then units = units + 1 sample = sample or vehicle.path end
 		end
 	end
-	say("catalog multiple units: " .. units)
+	say("catalog multiple units: " .. units .. (sample and (" e.g. " .. sample) or ""))
 	say("catalog dates freed by the mod: " .. freed .. " of " .. total .. " vehicles (the rest was available from the start)")
 	local function keys_of(table_)
 		local names = {}

@@ -1,4 +1,4 @@
-"""Development helper: reads the game log and says whether the multiple units were put in the catalog.
+r"""Development helper: reads the game log and says whether the multiple units were put in the catalog.
 
 Usage: python scripts/check_units_log.py [LOG]
 The log is `...\3493540\local\crash_dump\stdout.txt` of the most recently used Steam account unless given.
