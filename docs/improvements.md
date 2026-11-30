@@ -5,6 +5,28 @@ Newest at the end of each section. Nothing here is started unless it says so.
 
 **Balance can only be tuned with feedback from real games** (see "Status and feedback" in the README): the values of this world are a first guess from the game's data and a few solo test games.
 
+## Priority
+
+### Multiple units ignore the vehicle tiers (issue #2, bug, not started)
+
+Reported by TheBigMissel ([issue #2](https://github.com/SytHamMer/archipelago-transport-fever-3/issues/2)), found on
+0.1.1. The owner liked the analysis and made this the top priority.
+
+- **Problem:** once Rail Transport is received, all 13 base-game multiple units can be bought straight away, whatever
+  the number of Progressive Rail Vehicles received (for example the Fuxing Hao, dated 2016, with only the first rail
+  unlock). Units concerned: Avelia Liberty, EMD F, ES1 Lastochka, ETR 450, Fuxing Hao, HST 125, ICE 1, Metroliner,
+  RE 450, Shaoshan 4G, Shinkansen 0, TGV Duplex and Twindexx. The other rail vehicles follow their tiers.
+- **Cause (from the report, to confirm):** a multiple unit is its own resource (`vehicle/train/<name>/<name>.mu.lua`,
+  listing its `.mdl` cars). The vehicle store builds one element per entry of `api.res.multipleUnitRep`, hidden only if
+  the `.mu.lua` path is in `vehicleFilter.disabledVehicles`. `ap_main.script.lua` only builds the catalog from
+  `modelRep.forEachModelWithMetadata("transportVehicle", ...)`, so `disabledVehicles` only holds `.mdl` paths. The
+  store's own date check no longer hides them either, because `ap_load.script.lua` frees the years.
+- **To do:** add the `.mu.lua` entries to the catalog, with the tier computed from the latest `yearFrom` of their cars,
+  and lock them through `disabledVehicles`. Then check in game that a unit appears at its real tier, that units from
+  other mods are covered, and that the catalog counts in the log (321 vehicles today) include them.
+- **Not checked yet:** the report was made by the reporter's Claude and not verified by them; verify the cause in game
+  or in `gui.zip` before coding.
+
 ## Checks that fit the map and the game
 
 ### 1. Only ask for cargos the map can produce (done on the `cargo-balance` branch)
