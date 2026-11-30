@@ -132,6 +132,29 @@ local function vehicles_of(kinds)
 			end
 		end
 	end)
+	-- Multiple units (.mu.lua) are separate elements of the vehicle store, hidden only by their own path: locking their
+	-- cars does not hide them. They are dated by the cars they are made of.
+	-- A failure here must not cost the whole catalog (and so every lock): the units are then simply left out.
+	local ok, err = pcall(function()
+		local units = api.res.multipleUnitRep
+		for unit_id in pairs(units and units.getAll() or {}) do
+			local path = units.getName(unit_id)
+			for _, kind in ipairs(kinds) do
+				if type(path) == "string" and (path:find("/vehicle/" .. kind .. "/", 1, true) or path:find("^vehicle/" .. kind .. "/")) then
+					local cars = {}
+					for _, car in ipairs(units.get(unit_id).vehicles or {}) do
+						local model = api.res.modelRep.getAsTable(api.res.modelRep.find(car.name))
+						local availability = model and model.metadata and model.metadata.availability
+						cars[#cars + 1] = { year = years.original(availability), classes = cargo_classes(model),
+							freed = years.freed(availability) }
+					end
+					out[#out + 1] = locks.unit_entry(path, cars)
+					break
+				end
+			end
+		end
+	end)
+	if not ok then problem("multiple units", err) end
 	return out
 end
 
@@ -246,6 +269,13 @@ local function catalog_report(catalog)
 			if vehicle.freed then freed = freed + 1 end
 		end
 	end
+	local units = 0
+	for _, entry in pairs(catalog.modes) do
+		for _, vehicle in ipairs(entry.vehicles or {}) do
+			if vehicle.path:find(".mu.lua", 1, true) then units = units + 1 end
+		end
+	end
+	say("catalog multiple units: " .. units)
 	say("catalog dates freed by the mod: " .. freed .. " of " .. total .. " vehicles (the rest was available from the start)")
 	local function keys_of(table_)
 		local names = {}

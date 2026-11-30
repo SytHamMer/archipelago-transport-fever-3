@@ -7,7 +7,7 @@ Newest at the end of each section. Nothing here is started unless it says so.
 
 ## Priority
 
-### Multiple units ignore the vehicle tiers (issue #2, bug, not started)
+### Multiple units ignore the vehicle tiers (issue #2, bug, fix written on the `fix/transport-rail-multiple-units` branch, to test in game)
 
 Reported by TheBigMissel ([issue #2](https://github.com/SytHamMer/archipelago-transport-fever-3/issues/2)), found on
 0.1.1. The owner liked the analysis and made this the top priority.
